@@ -4,6 +4,7 @@ import { WIDTHS, DEPTHS, ROADS, classOf, severity, repair, routeFromOsm, parseLa
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const framed = self !== top; // an embedded preview: GPS, sharing, downloads and lookups are blocked there
 const cv = $('cv'), g = cv.getContext('2d');
 const S = { img: null, holes: [], cur: 0, loc: null, road: null, when: '', mode: null, pts: [], saved: false, run: 0 };
 const LINKS = {
@@ -36,7 +37,7 @@ async function open(file, live) {
   cv.width = c.width; cv.height = c.height;
   if (meta.loc) setLoc(meta.loc, 'Location read from the photo.');
   else {
-    $('loc-say').textContent = live ? 'This photo has no location. Use your location while you are beside the pothole.'
+    $('loc-say').textContent = framed ? 'This photo has no location. Paste coordinates from a map app.' : live ? 'This photo has no location. Use your location while you are beside the pothole.'
       : 'This photo has no location: phones often remove it when sharing. Use your location if you are still there, or paste coordinates from a map app.';
   }
   render();
@@ -203,7 +204,7 @@ function send() {
   $('b-save').textContent = S.saved ? 'Saved' : 'Save to my log'; $('b-save').disabled = S.saved;
   const link = (t, href, main) => el('a', { className: 'btn' + (main ? ' main' : ''), href, textContent: t, target: /^http/.test(href) ? '_blank' : '', rel: 'noopener' });
   const btn = (t, f, main) => el('button', { className: main ? 'main' : '', textContent: t, onclick: f });
-  const copy = btn('Copy report', () => copyText(text)), share = navigator.share ? [btn('Share photo and report', () => sharePhoto(text))] : [];
+  const copy = btn('Copy report', () => copyText(text)), share = navigator.share && !framed ? [btn('Share photo and report', () => sharePhoto(text))] : [];
   const steps = a => el('ol', {}, ...a.map(t => el('li', { textContent: t })));
   const apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 0;
   const A = {
@@ -249,6 +250,7 @@ $('b-csv').onclick = async () => {
 };
 
 addEventListener('resize', () => S.img && paint());
+for (const id of ['b-gps', 'b-road', 'b-csv', 'road-say']) $(id).hidden = framed;
 logList();
 load().catch(() => {}); // warm up; a failure is reported when a photo is opened
-if ('serviceWorker' in navigator && self === top) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && !framed) navigator.serviceWorker.register('sw.js').catch(() => {});

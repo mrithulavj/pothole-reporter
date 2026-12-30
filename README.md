@@ -10,18 +10,18 @@ A single-class YOLOX-tiny detector (5.0 M parameters) runs in the browser throug
 
 ## Results
 
-> **Interim.** The committed weights are a checkpoint from epoch 2 of 18. Training is in progress, and this table will be replaced when it ends. Do not use these weights for evaluation or deployment.
-
-<!--RESULTS-->
-| Metric (held-out test split) | Epoch 2 of 18 |
+| Metric (held-out test split) | Value |
 |---|---:|
-| AP@0.5 | 0.239 |
-| Precision | 0.360 |
-| Recall | 0.309 |
-| Photos with at least one correct box | 63.5% (n = 126) |
-| False-alarm rate, street scenes without labelled potholes (CamVid) | 0% (n = 78) |
-| False-alarm rate, pothole-free crops of test photos | 56.2% (n = 32) |
-<!--/RESULTS-->
+| AP@0.5 | 0.661 |
+| Precision | 0.641 |
+| Recall | 0.679 |
+| Photos with at least one correct box | 89.7% (n = 126) |
+| False-alarm rate, street scenes without labelled potholes (CamVid) | 1.3% (n = 78) |
+| False-alarm rate, pothole-free crops of test photos | 18.8% (n = 32) |
+
+Weights: epoch 18 of 18, EMA. Confidence threshold: 0.25. AP@0.5 on the validation split is 0.604.
+
+In practice, about one box in three is wrong and about one pothole in three is missed, which is why the app asks the user to confirm, remove or add boxes before reporting.
 
 **Protocol.** A detection is correct at IoU ≥ 0.5, with each ground-truth box matched at most once. Non-maximum suppression uses IoU 0.45. The confidence threshold is the one that maximises F1 on the validation split, and is then applied unchanged to the test split. A false alarm is an image with at least one detection above that threshold. Metrics are computed on the exported ONNX file, not the PyTorch model.
 

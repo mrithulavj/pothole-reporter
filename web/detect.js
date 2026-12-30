@@ -1,7 +1,7 @@
 // Runs the pothole detector on the phone. The photo never leaves the device.
 /* global ort */
 const SIZE = 416;
-export const THRESHOLD = 0.4; // set from the validation split, see training/evaluate.py
+export const THRESHOLD = 0.25; // set from the validation split, see training/evaluate.py
 let session;
 
 export async function load(onProgress) {
