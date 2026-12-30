@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Pothole reporter</title>
+<meta name="claude:search" content="A phone tool that finds potholes in a road photo, asks for width and depth, rates severity, suggests the repair and prepares a complaint for the right road authority in Tamil Nadu. White page with a green kilometre-stone header. Also: road damage detector, pothole complaint app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a7d3e">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="wrap">
+  <h1>Pothole reporter</h1>
+  <p>Photograph a pothole. Get its severity and the repair it needs, then report it to whoever owns the road.</p>
+</div></header>
+
+<main class="wrap">
+  <section id="s-photo">
+    <div class="row" id="pick">
+      <label class="btn main" for="f-cam">Take a photo<input type="file" id="f-cam" accept="image/*" capture="environment"></label>
+      <label class="btn" for="f-lib">Choose a photo<input type="file" id="f-lib" accept="image/*"></label>
+    </div>
+    <p class="small" id="intro">Stand clear of traffic. The photo is checked on this device and is not uploaded.</p>
+    <figure id="guide">
+      <svg viewBox="0 0 400 330" role="img" aria-label="A pothole on a road with an A4 sheet lying flat beside it, and a green-topped kilometre stone at the roadside">
+        <rect width="400" height="330" fill="#bfe3f2"/><path d="M0 92Q90 60 190 88T400 78V130H0z" fill="#8fbf7a"/>
+        <path d="M0 112H400V330H0z" fill="#c98f5a"/><path d="M168 112H232L420 330H-20z" fill="#4a4d50"/><path d="M168 112h5L10 330H-20zM227 112h5L420 330H390z" fill="#e9e9e4"/>
+        <path d="M198 118h4l1 20h-6zM196 150h8l2 26h-12z" fill="#fff"/>
+        <path d="M338 214v-46a21 21 0 0 1 42 0v46z" fill="#fff"/><path d="M338 184v-16a21 21 0 0 1 42 0v16z" fill="#0a7d3e"/><path d="M366 214v-66a21 21 0 0 1 14 20v46z" opacity=".15"/><path d="M328 214h62l8 8H322z" fill="#8a5a30"/>
+        <path d="M84 246q10-32 62-34 58-4 74 26 6 34-54 42-78 6-82-34z" fill="#6a6d70"/><path d="M94 246q10-26 54-27 50-3 62 21 4 27-46 33-66 4-70-27z" fill="#1c1d1f"/><path d="M108 256q22-14 50-12 34 0 42 10-10 14-40 16-42 2-52-14z" fill="#7a5b3c"/>
+        <path d="M236 224l46-3 16 46-50 4z" fill="#fff"/><path d="M248 271l50-4 1 3-50 4z" opacity=".35"/><path d="M247 235l33-2M251 244l33-2M254 253l33-2" stroke="#b9beb8" stroke-width="2"/>
+        <g fill="none" stroke="#ffd400" stroke-width="4"><path d="M74 224v-22h24M206 202h24v22M230 266v22h-24M98 288H74v-22"/></g>
+      </svg>
+      <figcaption>To measure width, lay an A4 sheet flat beside the pothole, on the side away from traffic. Get the whole pothole in the frame.</figcaption>
+    </figure>
+    <div id="stage" hidden>
+      <canvas id="cv" tabindex="0" aria-label="Road photo with potholes outlined"></canvas>
+      <p id="status" role="status"></p>
+      <div class="row tools">
+        <button id="b-add">Mark a missed pothole</button>
+        <button id="b-measure">Measure width</button>
+        <button id="b-del">Remove this one</button>
+      </div>
+      <div id="ruler" hidden>
+        <label for="ref">Object of known size lying beside the pothole</label>
+        <select id="ref"><option value="297">A4 sheet, long side (29.7 cm)</option><option value="210">A4 sheet, short side (21 cm)</option><option value="85.6">Bank card, long side (8.6 cm)</option><option value="custom">Something else</option></select>
+        <label for="ref-cm" id="ref-l" hidden>Its length in cm <input id="ref-cm" type="number" inputmode="decimal" min="1" max="500" step="0.1"></label>
+        <p id="ruler-say"></p>
+        <button id="b-cancel">Cancel</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-assess" hidden>
+    <h2 id="h-assess">Size of the pothole</h2>
+    <div id="tabs" class="row"></div>
+    <fieldset><legend>Width at its widest</legend><div class="opts" id="o-width"></div></fieldset>
+    <fieldset><legend>Depth at its deepest</legend><div class="opts" id="o-depth"></div></fieldset>
+    <div class="row checks">
+      <label><input type="checkbox" id="c-water"> Holding water</label>
+      <label><input type="checkbox" id="c-cracks"> Road around it is cracked</label>
+    </div>
+    <div id="result" aria-live="polite"></div>
+  </section>
+
+  <section id="s-where" hidden>
+    <h2>Where it is</h2>
+    <p id="loc-say"></p>
+    <div class="row"><button id="b-gps">Use my location now</button><button id="b-road">Look up the road</button></div>
+    <label for="loc">Coordinates</label><input id="loc" inputmode="text" placeholder="12.901000, 80.227900" autocomplete="off">
+    <p class="small" id="road-say">Looking up the road sends these coordinates to OpenStreetMap. Road data © OpenStreetMap contributors.</p>
+    <label for="road-name">Road name or number</label><input id="road-name" autocomplete="off">
+    <label for="landmark">Landmark (optional)</label><input id="landmark" autocomplete="off">
+    <fieldset><legend>Who owns the road?</legend><div class="opts stones" id="o-road"></div>
+    <p class="small">Kilometre stones help: green tops mark State Highways, yellow tops mark National Highways.</p></fieldset>
+  </section>
+
+  <section id="s-send" hidden>
+    <h2 id="h-send">Report it</h2>
+    <p id="promise"></p>
+    <pre id="text"></pre>
+    <div id="acts"></div>
+    <p id="said" role="status"></p>
+    <button id="b-save">Save to my log</button>
+  </section>
+
+  <section id="s-log" hidden>
+    <h2>My log</h2>
+    <ul id="log"></ul>
+    <button id="b-csv">Export as CSV</button>
+    <p class="small">Kept only in this browser.</p>
+  </section>
+</main>
+<script src="vendor/ort.wasm.min.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>

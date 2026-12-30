@@ -1,0 +1,4 @@
+- `web/model/pothole.onnx`: fine-tuned from YOLOX-tiny, (c) Megvii Inc., Apache-2.0. Changed: one class, retrained weights. https://github.com/Megvii-BaseDetection/YOLOX
+- `web/vendor/`: onnxruntime-web 1.31.1, (c) Microsoft Corporation, MIT. https://github.com/microsoft/onnxruntime
+- Training photos (not included): Chitale et al., "Pothole Detection and Dimension Estimation System using Deep Learning (YOLO) and Image Processing", IVCNZ 2020. MIT repository.
+- Road lookup: data (c) OpenStreetMap contributors, ODbL, through Nominatim (at most one request per second).

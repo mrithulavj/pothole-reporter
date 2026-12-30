@@ -1,0 +1,13 @@
+torch
+opencv-python-headless
+imagehash
+pillow
+numpy
+onnx
+onnxruntime
+loguru
+pycocotools
+tabulate
+psutil
+tensorboard
+scipy
